@@ -8,13 +8,23 @@ The system follows a modular extraction-transform-load (ETL) pattern:
 
 ```mermaid
 graph TD
-    A[Trigger: Schedule/Manual] -->|Run main.py| B(Scraper Module)
-    B -->|Fetch HTML| C{zipBoard Help Center}
-    C -->|Return Articles| B
-    B -->|Raw Data + Text Snippets| D[Enrichment Module]
-    D -->|Batch Request (10 arts/call)| E[OpenAI GPT-4o-mini]
-    E -->|Return Topics & Gaps| F[Data Merger]
-    F -->|Save| G[(zipboard_catalog.xlsx)]
-    G -->|Global Context| H[Gap Analysis Module]
-    H -->|Analyze Full Library| E
-    E -->|Return Strategic Gaps| I[(gap_analysis_report.xlsx)]
+    subgraph Trigger
+    A[Scheduler / Cron Job] -->|Triggers main.py| B(Change Detection Logic)
+    end
+
+    subgraph Extraction
+    B -->|Fetch Live Site| C{zipBoard Help Center}
+    C -->|Return HTML & Metadata| D[Scraper Module]
+    end
+
+    subgraph Intelligence
+    D -->|Extract Text Snippets| E[Data Enrichment]
+    E -->|Batch Request 10 arts/call| F[OpenAI GPT-4o-mini]
+    F -->|Identify Topics & Local Gaps| G[Enriched Catalog]
+    end
+
+    subgraph Reporting
+    G -->|Update Excel| H[(zipboard_catalog.xlsx)]
+    H -->|Analyze Global Context| I[Gap Analysis Module]
+    I -->|Detect Strategic Gaps| J[(gap_analysis_report.xlsx)]
+    end
