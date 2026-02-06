@@ -35,14 +35,12 @@ def run_workflow():
             res = result_map.get(art['Article ID'], {})
             art['Topics Covered'] = res.get('Topics', 'General')
             art['Gaps Identified'] = res.get('Gaps', 'None detected')
-            # Remove snippet before saving to keep excel clean
             if 'Text Snippet' in art: del art['Text Snippet']
             enriched_data.append(art)
 
     # --- STEP 3: SAVE CATALOG ---
     df_catalog = pd.DataFrame(enriched_data)
     cols = ["Article ID", "Article Title", "Category", "URL", "Last Updated", "Topics Covered", "Content Type", "Word Count", "Has Screenshots", "Gaps Identified"]
-    # Ensure all columns exist
     for c in cols:
         if c not in df_catalog.columns: df_catalog[c] = ""
     
@@ -52,7 +50,7 @@ def run_workflow():
 
     # --- STEP 4: GLOBAL GAP REPORT ---
     print("--- STEP 4: Running Global Gap Analysis ---")
-    global_gaps = analyze_global_gaps(articles) # We pass original list (titles are enough)
+    global_gaps = analyze_global_gaps(articles) 
     
     if global_gaps:
         df_report = pd.DataFrame(global_gaps)

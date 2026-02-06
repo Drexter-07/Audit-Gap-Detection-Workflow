@@ -59,20 +59,20 @@ def scrape_all_articles():
             body = art_soup.find('article') or art_soup.find(class_='article-content') or art_soup.find('body')
             text_content = body.get_text(" ", strip=True) if body else ""
             
-            # --- CRITICAL UPDATE FOR LLM ---
+            # --- CRITICAL FOR LLM ---
             # We keep the first 800 chars so the AI can analyze it later
             text_snippet = text_content[:800] 
 
             articles_data.append({
                 "Article ID": f"KB-{str(i+1).zfill(3)}",
                 "Article Title": title,
-                "Category": "General", # Simplified for speed, or extract from breadcrumbs
+                "Category": "General",
                 "URL": url,
                 "Last Updated": datetime.now().strftime("%Y-%m-%d"),
                 "Content Type": "How-to" if "how" in title.lower() else "Reference",
                 "Word Count": len(text_content.split()),
                 "Has Screenshots": "Yes" if body and body.find('img') else "No",
-                "Text Snippet": text_snippet # <--- This is the key addition
+                "Text Snippet": text_snippet 
             })
         except Exception as e:
             print(f"Skipping {url}: {e}")
